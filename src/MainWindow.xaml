@@ -1,0 +1,201 @@
+<Window x:Class="RedFix.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:RedFix"
+        Title="RedFix" Width="900" Height="820" MinWidth="700" MinHeight="560"
+        Icon="RedFix.ico"
+        WindowStartupLocation="CenterScreen" Loaded="Window_Loaded" PreviewKeyDown="Window_PreviewKeyDown">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="22,16,22,22">
+
+            <!-- Barra superior -->
+            <DockPanel>
+                <Border x:Name="PastillaGeneral" DockPanel.Dock="Right" Style="{StaticResource Pastilla}" Background="#26808080">
+                    <TextBlock x:Name="EstadoGeneral" Text="Sin diagnosticar" />
+                </Border>
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="BotonDiagnosticar" Click="Diagnosticar_Click" Padding="16,7"
+                            Style="{DynamicResource AccentButtonStyle}" ToolTip="Revisar la conexión paso a paso (Ctrl+D)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE9D9;" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock x:Name="TextoDiagnosticar" Text="Diagnosticar" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BotonActualizar" Click="Actualizar_Click" Padding="12,7" Margin="8,0,0,0"
+                            ToolTip="Volver a leer las tarjetas y el registro (F5)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE72C;" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="Actualizar" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="Probar por" VerticalAlignment="Center" Margin="20,0,8,0" Style="{StaticResource Tenue}" />
+                    <ComboBox x:Name="ComboTarjeta" MinWidth="170" VerticalAlignment="Center"
+                              ToolTip="Tarjeta que usan el diagnóstico y la prueba de estabilidad. Puedes probar la Wi-Fi aunque el cable esté conectado." />
+                </StackPanel>
+            </DockPanel>
+
+            <TextBlock x:Name="AvisoSoloLectura" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,12,0,0"
+                       Style="{StaticResource Tenue}"
+                       Text="Modo solo lectura: para usar Desactivar, Activar, Reiniciar y Reparar, abre RedFix como administrador." />
+
+            <!-- Tarjetas -->
+            <TextBlock Text="Tarjetas de red" Style="{StaticResource Seccion}" />
+            <ItemsControl x:Name="ListaTarjetas">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:Tarjeta}">
+                        <Border Style="{StaticResource Caja}" Margin="0,0,10,10">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource Pastilla}"
+                                            Background="{Binding NivelEstado, Converter={StaticResource Color}, ConverterParameter=fondo}">
+                                        <TextBlock Text="{Binding EstadoTexto}" FontSize="12" />
+                                    </Border>
+                                    <TextBlock FontFamily="Segoe Fluent Icons" Text="{Binding Icono}" FontSize="16"
+                                               VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="{Binding Titulo}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding Descripcion}" FontSize="12" Style="{StaticResource Tenue}"
+                                           TextTrimming="CharacterEllipsis" Margin="0,2,0,8" ToolTip="{Binding Descripcion}" />
+                                <ItemsControl ItemsSource="{Binding Datos}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type local:Dato}">
+                                            <Grid Margin="0,1">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="80" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Etiqueta}" Style="{StaticResource Tenue}" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Valor}" TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <WrapPanel Margin="0,12,0,0"
+                                           IsEnabled="{Binding AccionesHabilitadas, RelativeSource={RelativeSource AncestorType=Window}}">
+                                    <Button Content="Activar" Tag="{Binding}" Click="Activar_Click" Margin="0,0,6,0" Padding="12,5"
+                                            Visibility="{Binding PuedeActivar, Converter={StaticResource Visible}}" />
+                                    <Button Content="Desactivar" Tag="{Binding}" Click="Desactivar_Click" Margin="0,0,6,0" Padding="12,5"
+                                            Visibility="{Binding PuedeDesactivar, Converter={StaticResource Visible}}" />
+                                    <Button Content="Reiniciar" Tag="{Binding}" Click="Reiniciar_Click" Margin="0,0,6,0" Padding="12,5"
+                                            Visibility="{Binding PuedeReiniciar, Converter={StaticResource Visible}}" />
+                                    <Button Content="Reparar" Tag="{Binding}" Click="Reparar_Click" Margin="0,0,6,0" Padding="12,5"
+                                            Visibility="{Binding PuedeReparar, Converter={StaticResource Visible}}"
+                                            ToolTip="Vacía la caché de DNS y pide una IP nueva al router, sin desactivar la tarjeta" />
+                                </WrapPanel>
+                                <Border Margin="0,10,0,0" Padding="10,8" CornerRadius="6"
+                                        Background="#44D29922"
+                                        Visibility="{Binding MostrarAvisoDriver, Converter={StaticResource Visible}}">
+                                    <TextBlock TextWrapping="Wrap" FontSize="12">
+                                        <Run Text="{Binding AvisoDriver, Mode=OneWay}" />
+                                        <Hyperlink Click="ActualizarDriver_Click">Abrir Windows Update</Hyperlink>
+                                    </TextBlock>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Name="MensajeAccion" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,0,0,4" />
+
+            <!-- Diagnóstico -->
+            <TextBlock x:Name="TituloDiagnostico" Text="Diagnóstico" Style="{StaticResource Seccion}" />
+            <Border Style="{StaticResource Caja}">
+                <StackPanel>
+                    <TextBlock x:Name="DiagnosticoVacio" Style="{StaticResource Tenue}"
+                               Text="Pulsa Diagnosticar para revisar la conexión paso a paso." />
+                    <ItemsControl x:Name="ListaPruebas">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type local:Prueba}">
+                                <Grid Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="24" />
+                                        <ColumnDefinition Width="80" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Marca}" FontWeight="Bold"
+                                               Foreground="{Binding Nivel, Converter={StaticResource Color}}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Nombre}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Detalle}" TextWrapping="Wrap" Style="{StaticResource Tenue}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="Conclusion" FontSize="14" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+                    <WrapPanel Margin="0,12,0,0">
+                        <StackPanel Orientation="Horizontal"
+                                    IsEnabled="{Binding AccionesHabilitadas, RelativeSource={RelativeSource AncestorType=Window}}">
+                            <Button x:Name="BotonSugerido1" Visibility="Collapsed" Click="Sugerido_Click" Padding="12,5" Margin="0,0,6,0"
+                                    Style="{DynamicResource AccentButtonStyle}" />
+                            <Button x:Name="BotonSugerido2" Visibility="Collapsed" Click="Sugerido_Click" Padding="12,5" Margin="0,0,6,0" />
+                        </StackPanel>
+                        <Button x:Name="BotonEstabilidad" Click="Estabilidad_Click" Padding="12,5" Margin="0,0,6,0"
+                                ToolTip="Un ping por segundo al router y a Internet durante 60 s, para encontrar cortes breves">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE9D2;" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock x:Name="TextoEstabilidad" Text="Prueba de estabilidad (60 s)" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="BotonCopiar" Click="Copiar_Click" Padding="12,5" Visibility="Collapsed"
+                                ToolTip="Copia el resultado en texto, para pegarlo en un chat o correo de soporte">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8C8;" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock x:Name="TextoCopiar" Text="Copiar resultado" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+
+                    <!-- Prueba de estabilidad -->
+                    <StackPanel x:Name="PanelEstabilidad" Visibility="Collapsed" Margin="0,16,0,0">
+                        <TextBlock x:Name="TituloEstabilidad" FontWeight="SemiBold" Text="Prueba de estabilidad" />
+                        <TextBlock x:Name="ProgresoEstabilidad" Style="{StaticResource Tenue}" Margin="0,2,0,6" TextWrapping="Wrap" />
+                        <Border Height="48" BorderBrush="#33808080" BorderThickness="0,0,0,1">
+                            <StackPanel x:Name="GraficoEstabilidad" Orientation="Horizontal" VerticalAlignment="Bottom" />
+                        </Border>
+                        <TextBlock Style="{StaticResource Tenue}" FontSize="11" Margin="0,3,0,0"
+                                   Text="Cada barra es un segundo: altura = retraso hacia Internet · verde normal · ámbar pico · rojo sin respuesta" />
+                        <TextBlock x:Name="ResumenEstabilidad" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed" />
+                        <TextBlock x:Name="ConclusionEstabilidad" FontSize="14" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Registro -->
+            <DockPanel Margin="0,18,0,8">
+                <Button DockPanel.Dock="Right" Content="Ver todo" Click="VerTodo_Click" Padding="12,4" />
+                <TextBlock Text="Registro · últimos 7 días" Style="{StaticResource Seccion}" Margin="0" VerticalAlignment="Center" />
+            </DockPanel>
+            <ItemsControl x:Name="ListaRegistro">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type local:Linea}">
+                        <Grid Margin="0,3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96" />
+                                <ColumnDefinition Width="78" />
+                                <ColumnDefinition Width="20" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Cuando}" Style="{StaticResource Tenue}" />
+                            <Border Grid.Column="1" Style="{StaticResource Pastilla}" HorizontalAlignment="Left" Padding="7,0"
+                                    VerticalAlignment="Top" Margin="0,2,0,0" Background="#26808080">
+                                <TextBlock Text="{Binding Fuente}" FontSize="11" />
+                            </Border>
+                            <TextBlock Grid.Column="2" Text="{Binding Marca}" FontWeight="Bold"
+                                       Foreground="{Binding Nivel, Converter={StaticResource Color}}" />
+                            <TextBlock Grid.Column="3" Text="{Binding TextoMostrado}" TextWrapping="Wrap" />
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Name="RegistroVacio" Text="Todavía no hay nada en el registro." Style="{StaticResource Tenue}" Visibility="Collapsed" />
+
+            <TextBlock x:Name="PieAccesoDirecto" Margin="0,22,0,0" Visibility="Collapsed" FontSize="12">
+                <Hyperlink Click="AccesoDirecto_Click">Crear un acceso directo a RedFix en el menú Inicio</Hyperlink>
+            </TextBlock>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

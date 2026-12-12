@@ -1,0 +1,53 @@
+<Window x:Class="RedFix.RegistroWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:RedFix"
+        Title="RedFix: registro" Width="860" Height="620" MinWidth="560" MinHeight="360"
+        WindowStartupLocation="CenterOwner" Loaded="Window_Loaded">
+    <DockPanel Margin="18">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Click="Exportar_Click" Padding="12,5">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE896;" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="Exportar CSV" />
+                </StackPanel>
+            </Button>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <RadioButton x:Name="FiltroTodo" Content="Todo" GroupName="Origen" IsChecked="True" Checked="Filtro_Checked" Margin="0,0,14,0" />
+                <RadioButton x:Name="FiltroApp" Content="App" GroupName="Origen" Checked="Filtro_Checked" Margin="0,0,14,0" />
+                <RadioButton x:Name="FiltroWindows" Content="Windows" GroupName="Origen" Checked="Filtro_Checked" Margin="0,0,22,0" />
+                <CheckBox x:Name="VerMenores" Content="Eventos rutinarios" Checked="Periodo_Changed" Unchecked="Periodo_Changed" Margin="0,0,18,0"
+                          ToolTip="Tarjetas que vuelven a estar disponibles y lo que pasa al suspender o reanudar el PC" />
+                <ComboBox x:Name="ComboPeriodo" SelectedIndex="1" SelectionChanged="Periodo_Changed" MinWidth="150">
+                    <ComboBoxItem Content="Hoy" />
+                    <ComboBoxItem Content="Últimos 7 días" />
+                    <ComboBoxItem Content="Todo" />
+                </ComboBox>
+            </StackPanel>
+        </DockPanel>
+        <TextBlock x:Name="Pie" DockPanel.Dock="Bottom" Margin="0,10,0,0" Opacity="0.72" TextWrapping="Wrap" />
+        <ListView x:Name="Lista">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Fecha" Width="150" DisplayMemberBinding="{Binding FechaCompleta}" />
+                    <GridViewColumn Header="Origen" Width="80" DisplayMemberBinding="{Binding Fuente}" />
+                    <GridViewColumn Header="" Width="34">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type local:Linea}">
+                                <TextBlock Text="{Binding Marca}" FontWeight="Bold"
+                                           Foreground="{Binding Nivel, Converter={StaticResource Color}}" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Qué pasó" Width="540">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type local:Linea}">
+                                <TextBlock Text="{Binding TextoMostrado}" TextWrapping="Wrap" Width="520" />
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</Window>
