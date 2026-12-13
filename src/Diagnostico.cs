@@ -64,10 +64,14 @@ public static class Diagnostico
         if (previa.Pruebas.Take(3).Any(p => p.Resultado == Res.Fallo))
             return previa with { Duracion = reloj.Elapsed };
 
+        // Si los tres primeros pasos pasaron, hay tarjeta con IP y router. La comprobación lo deja explícito.
+        if (t is not { Puerta: { } puerta })
+            return previa with { Duracion = reloj.Elapsed };
+
         // Pruebas 4 a 7, a la vez y con un límite total de 8 s.
-        var origen = Sondeo.OrigenPara(t!);
+        var origen = Sondeo.OrigenPara(t);
         using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(8));
-        var router = MedirPings(IPAddress.Parse(t.Puerta!), origen, 5, limite.Token);
+        var router = MedirPings(IPAddress.Parse(puerta), origen, 5, limite.Token);
         var cloudflare = MedirPings(IPAddress.Parse("1.1.1.1"), origen, 3, limite.Token);
         var google = MedirPings(IPAddress.Parse("8.8.8.8"), origen, 3, limite.Token);
         var dns = Sondeo.DnsAsync(origen, t.Dns.FirstOrDefault(), limite.Token);
