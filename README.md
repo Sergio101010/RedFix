@@ -24,6 +24,14 @@ No se queda abierta en segundo plano ni vigila nada: se abre, se revisa y se cie
 
 Atajos: `F5` actualiza, `Ctrl+D` diagnostica.
 
+## Descargar
+
+Descarga `RedFix.exe` de la [última versión](https://github.com/Sergio101010/RedFix/releases/latest). Necesita el
+[.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+El ejecutable no está firmado, así que Windows SmartScreen puede avisar la primera vez: **Más información** >
+**Ejecutar de todas formas**. Si prefieres, compílalo tú mismo (ver [Compilar](#compilar)).
+
 ## Requisitos
 
 - Windows 10 u 11 (64 bits).
@@ -72,3 +80,7 @@ Todo está en `src`, en C# con WPF (.NET 10).
 | `MainWindow.xaml`, `RegistroWindow.xaml` | Ventanas |
 
 Dependencias: `System.Management` y `ManagedNativeWifi`.
+
+## Licencia
+
+[MIT](LICENSE).
